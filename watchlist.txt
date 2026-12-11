@@ -1,0 +1,5 @@
+# Sample inputs for HELM (one per line). Run with:
+#   python3 agent.py --watchlist watchlist.txt
+SOL
+JUP
+BONK
