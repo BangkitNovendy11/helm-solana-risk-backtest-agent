@@ -1,0 +1,53 @@
+{
+  "symbol": "BONK",
+  "name": "Bonk",
+  "coin_id": "bonk",
+  "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+  "price_usd": 1.87e-06,
+  "market_cap_usd": 164296221,
+  "risk_score": 37.6,
+  "risk_verdict": "MODERATE",
+  "vol_daily_pct": 5.75,
+  "vol_annual_pct": 109.9,
+  "max_drawdown_30d_pct": -37.0,
+  "suggested_position_usd": 66.16,
+  "backtest": {
+    "days": 31,
+    "budget_usd": 1000.0,
+    "fee_per_buy_pct": 0.1,
+    "start_price_usd": 2.7452264718294684e-06,
+    "end_price_usd": 1.8636482898859693e-06,
+    "buy_and_hold_return_pct": -32.113131320491725,
+    "strategies": {
+      "lump_sum": {
+        "label": "Lump sum (all in on day 0)",
+        "final_value_usd": 678.19,
+        "total_return_pct": -32.18,
+        "max_drawdown_pct": -37.0,
+        "fees_paid_usd": 1.0,
+        "buys": 1
+      },
+      "dca": {
+        "label": "DCA (equal daily buys)",
+        "final_value_usd": 881.16,
+        "total_return_pct": -11.88,
+        "max_drawdown_pct": -12.36,
+        "fees_paid_usd": 1.0,
+        "buys": 31
+      },
+      "vol_scaled_dca": {
+        "label": "Vol-scaled DCA (buy more after drops)",
+        "final_value_usd": 883.02,
+        "total_return_pct": -11.7,
+        "max_drawdown_pct": -11.88,
+        "fees_paid_usd": 1.0,
+        "buys": 31
+      }
+    }
+  },
+  "generated_utc": "2026-12-11 05:42 UTC",
+  "sources": {
+    "coingecko": "https://www.coingecko.com/en/coins/bonk",
+    "solscan": "https://solscan.io/token/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+  }
+}

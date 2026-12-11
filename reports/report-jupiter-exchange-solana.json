@@ -1,0 +1,53 @@
+{
+  "symbol": "JUP",
+  "name": "Jupiter",
+  "coin_id": "jupiter-exchange-solana",
+  "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+  "price_usd": 0.190636,
+  "market_cap_usd": 632791664,
+  "risk_score": 36.2,
+  "risk_verdict": "MODERATE",
+  "vol_daily_pct": 6.1,
+  "vol_annual_pct": 116.5,
+  "max_drawdown_30d_pct": -28.97,
+  "suggested_position_usd": 67.42,
+  "backtest": {
+    "days": 31,
+    "budget_usd": 1000.0,
+    "fee_per_buy_pct": 0.1,
+    "start_price_usd": 0.25419106430534355,
+    "end_price_usd": 0.1906304146478724,
+    "buy_and_hold_return_pct": -25.00506846342946,
+    "strategies": {
+      "lump_sum": {
+        "label": "Lump sum (all in on day 0)",
+        "final_value_usd": 749.2,
+        "total_return_pct": -25.08,
+        "max_drawdown_pct": -28.97,
+        "fees_paid_usd": 1.0,
+        "buys": 1
+      },
+      "dca": {
+        "label": "DCA (equal daily buys)",
+        "final_value_usd": 833.84,
+        "total_return_pct": -16.62,
+        "max_drawdown_pct": -13.89,
+        "fees_paid_usd": 1.0,
+        "buys": 31
+      },
+      "vol_scaled_dca": {
+        "label": "Vol-scaled DCA (buy more after drops)",
+        "final_value_usd": 838.33,
+        "total_return_pct": -16.17,
+        "max_drawdown_pct": -13.24,
+        "fees_paid_usd": 1.0,
+        "buys": 31
+      }
+    }
+  },
+  "generated_utc": "2026-12-11 05:40 UTC",
+  "sources": {
+    "coingecko": "https://www.coingecko.com/en/coins/jupiter-exchange-solana",
+    "solscan": "https://solscan.io/token/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+  }
+}

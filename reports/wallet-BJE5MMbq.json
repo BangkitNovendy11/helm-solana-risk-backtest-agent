@@ -1,0 +1,78 @@
+{
+  "owner": "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG",
+  "generated_utc": "2026-12-11 05:43 UTC",
+  "sol_balance": 0.055633622,
+  "holdings": [
+    {
+      "mint": "JA1SyycEdeuVxNfJyXnhP63E37MFbmUTBd2uDgavZE9L",
+      "ui_amount": 30000000.0,
+      "decimals": 6,
+      "symbol": "JA1SyycE...",
+      "price_usd": null,
+      "change_24h_pct": null,
+      "value_usd": null
+    },
+    {
+      "mint": "CA4ppFfrVWPsBPY1BezLhY7vnY1qtjhfNPoqb56fLGtw",
+      "ui_amount": 250000000.0,
+      "decimals": 6,
+      "symbol": "CA4ppFfr...",
+      "price_usd": null,
+      "change_24h_pct": null,
+      "value_usd": null
+    },
+    {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "ui_amount": 9.31,
+      "decimals": 6,
+      "symbol": "USDC",
+      "price_usd": 0.999709,
+      "change_24h_pct": -0.010626455783873067,
+      "value_usd": 9.30729079
+    },
+    {
+      "mint": "A49NCfXSLbzRoAxHbLYsVaBrQh3Mz1tp5zoZdySKA7H5",
+      "ui_amount": 5379947103.0,
+      "decimals": 5,
+      "symbol": "A49NCfXS...",
+      "price_usd": null,
+      "change_24h_pct": null,
+      "value_usd": null
+    },
+    {
+      "mint": "E4w6KCf4mkm37GWZvzQRA4QBgQMwv9s9b2QnLSnS8wM8",
+      "ui_amount": 35000000.0,
+      "decimals": 9,
+      "symbol": "E4w6KCf4...",
+      "price_usd": null,
+      "change_24h_pct": null,
+      "value_usd": null
+    },
+    {
+      "mint": "ExBdYtURRdYonEW3BRLR86EhWsHm3KBEtf9XZwMYCpSv",
+      "ui_amount": 15000.0,
+      "decimals": 9,
+      "symbol": "ExBdYtUR...",
+      "price_usd": null,
+      "change_24h_pct": null,
+      "value_usd": null
+    },
+    {
+      "mint": "MaxEArHihenC7dXcNtuD18h2WbkWhw9GnBAxUQNaqRA",
+      "ui_amount": 50000000.0,
+      "decimals": 9,
+      "symbol": "MaxEArHi...",
+      "price_usd": null,
+      "change_24h_pct": null,
+      "value_usd": null
+    }
+  ],
+  "concentration": {
+    "total_value_usd": 9.31,
+    "holdings_count": 1,
+    "hhi": 10000,
+    "top_holding": "USDC",
+    "top_share_pct": 100.0,
+    "concentrated": true
+  }
+}

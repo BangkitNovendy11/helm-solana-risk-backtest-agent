@@ -1,0 +1,53 @@
+{
+  "symbol": "SOL",
+  "name": "Solana",
+  "coin_id": "solana",
+  "mint": null,
+  "price_usd": 57.69,
+  "market_cap_usd": 34278329251,
+  "risk_score": 33.6,
+  "risk_verdict": "MODERATE",
+  "vol_daily_pct": 5.2,
+  "vol_annual_pct": 99.4,
+  "max_drawdown_30d_pct": -32.6,
+  "suggested_position_usd": 69.76,
+  "backtest": {
+    "days": 31,
+    "budget_usd": 1000.0,
+    "fee_per_buy_pct": 0.1,
+    "start_price_usd": 83.36063149890985,
+    "end_price_usd": 57.694259994739845,
+    "buy_and_hold_return_pct": -30.789559822979097,
+    "strategies": {
+      "lump_sum": {
+        "label": "Lump sum (all in on day 0)",
+        "final_value_usd": 691.41,
+        "total_return_pct": -30.86,
+        "max_drawdown_pct": -32.6,
+        "fees_paid_usd": 1.0,
+        "buys": 1
+      },
+      "dca": {
+        "label": "DCA (equal daily buys)",
+        "final_value_usd": 844.88,
+        "total_return_pct": -15.51,
+        "max_drawdown_pct": -14.49,
+        "fees_paid_usd": 1.0,
+        "buys": 31
+      },
+      "vol_scaled_dca": {
+        "label": "Vol-scaled DCA (buy more after drops)",
+        "final_value_usd": 848.42,
+        "total_return_pct": -15.16,
+        "max_drawdown_pct": -13.78,
+        "fees_paid_usd": 1.0,
+        "buys": 31
+      }
+    }
+  },
+  "generated_utc": "2026-12-11 05:39 UTC",
+  "sources": {
+    "coingecko": "https://www.coingecko.com/en/coins/solana",
+    "solscan": null
+  }
+}
