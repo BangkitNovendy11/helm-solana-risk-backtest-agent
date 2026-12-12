@@ -36,8 +36,9 @@ BONK: RISK MODERATE 37.6/100 -> reports/report-bonk.md
 The report answers the questions that actually lose traders money:
 
 - **How risky is this, in one number?** — risk score 0–100 (LOW / MODERATE /
-  HIGH / EXTREME) from volatility, drawdowns, liquidity, size and the
-  on-chain authorities.
+  HIGH / EXTREME) from volatility, drawdowns (daily closes *and* intraday
+  OHLC extremes), liquidity (volume/mcap + median bid-ask spread across
+  exchanges), size and the on-chain authorities.
 - **How big is too big?** — a suggested max allocation for your capital,
   capped two ways: a risk-score cap and a volatility cap (one average bad
   day may cost at most 2% of the whole portfolio). The formula is printed
@@ -86,12 +87,17 @@ the backtest cannot exist without it:
 | `GET /coins/{id}` | Price, market cap, FDV, volume, 24h/7d/30d changes, ATH, supply, rank |
 | `GET /coins/solana/contract/{address}` | Resolving a Solana mint to a coin (and naming wallet holdings) |
 | `GET /coins/{id}/market_chart?days=30` | Daily prices: volatility, drawdown, and the backtest input |
-| `GET /simple/token_price/solana` | Live USD prices for every token in a wallet, one mint per call (free-tier limit) |
+| `GET /coins/{id}/ohlc?days=30` | 4-hour candles: true intraday peak-to-trough drawdown + ATR |
+| `GET /coins/{id}/tickers` | Per-exchange bid-ask spreads + volume: median spread, market count, volume concentration |
+| `GET /simple/token_price/solana` | Live USD prices for every token in a wallet (batched on Pro/Analyst; one mint per call on public/demo) |
 
-Calls are spaced ≥2s apart with exponential backoff on HTTP 429, so the free
-public tier stays inside its limits. An optional `COINGECKO_API_KEY`
-(Demo or Pro key) raises the limits — see `.env.example`. **Never commit a
-real key.**
+Calls are spaced to respect the tier's limits, with exponential backoff
+on HTTP 429. An optional `COINGECKO_API_KEY` raises the limits — see
+`.env.example`. The tier is detected from the key itself: a Pro/Analyst
+key (starts with `CG-`) automatically routes to
+`pro-api.coingecko.com` with the `x-cg-pro-api-key` header and unlocks
+batched wallet pricing; a Demo key stays on the public host. **Never
+commit a real key.**
 
 Data attribution: every figure in a report links to its CoinGecko coin page,
 per the [CoinGecko attribution guide](https://brand.coingecko.com).
@@ -132,13 +138,13 @@ HELM runs a plan → execute → iterate loop with no human in the middle:
 
 ## Example reports
 
-Generated live on 11 Dec 2026 (in `reports/`):
+Generated live on 12 Dec 2026 (in `reports/`, CoinGecko Pro/Analyst tier):
 
 | Input | Result | Why it matters |
 |---|---|---|
-| SOL | MODERATE 33.6/100, max $69.76 of $1,000 | 5.2%/day vol; lump sum −30.9% vs DCA −11% in 30d |
-| JUP | MODERATE 36.2/100, max $67.42 of $1,000 | 6.1%/day vol; vol-scaled DCA best ($838 of $1,000) |
-| BONK | MODERATE 37.6/100, max $66.16 of $1,000 | 110%/yr vol, −37% 30d drawdown; DCA beat lump sum by ~$200 |
+| SOL | MODERATE 34.8/100, max $68.68 of $1,000 | 5.2%/day vol, 0.02% median spread; lump sum $711 vs DCA $859 in 30d |
+| JUP | MODERATE 39.7/100, max $64.27 of $1,000 | 6.1%/day vol, −37.9% intraday drawdown; vol-scaled DCA best ($874 of $1,000) |
+| BONK | MODERATE 40.7/100, max $63.37 of $1,000 | 111%/yr vol, −40.9% intraday drawdown, 0.52% median spread; DCA beat lump sum by ~$212 |
 | Wallet `BJE5MMbq…` (USDC mint authority) | 7 holdings, $9.31 priced (USDC), HHI 10,000 | Fully concentrated in one priced holding; 6 holdings unpriced/unlisted |
 
 ## Demo video
