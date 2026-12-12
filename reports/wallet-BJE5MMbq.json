@@ -1,6 +1,6 @@
 {
   "owner": "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG",
-  "generated_utc": "2026-12-11 05:43 UTC",
+  "generated_utc": "2026-12-12 05:44 UTC",
   "sol_balance": 0.055633622,
   "holdings": [
     {
@@ -26,9 +26,9 @@
       "ui_amount": 9.31,
       "decimals": 6,
       "symbol": "USDC",
-      "price_usd": 0.999709,
-      "change_24h_pct": -0.010626455783873067,
-      "value_usd": 9.30729079
+      "price_usd": 0.999836,
+      "change_24h_pct": 0.012894826429635506,
+      "value_usd": 9.30847316
     },
     {
       "mint": "A49NCfXSLbzRoAxHbLYsVaBrQh3Mz1tp5zoZdySKA7H5",
