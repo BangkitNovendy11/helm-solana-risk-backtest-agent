@@ -24,7 +24,8 @@ from .coingecko import CoinGeckoClient, CoinGeckoError
 from .report import build_token_report, build_wallet_report
 from .risk import portfolio_concentration, score_position, suggest_position_size
 from .solana import SolanaClient
-from .stats import (daily_prices, max_drawdown_pct, volatility_annualised_pct,
+from .stats import (atr_pct, daily_prices, intraday_max_drawdown_pct,
+                    max_drawdown_pct, median, volatility_annualised_pct,
                     volatility_daily_pct)
 
 BASE58_RE = re.compile(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$")
@@ -86,7 +87,7 @@ class HelmAgent:
                              "HELM needs CoinGecko history to backtest.")
 
         log("[execute] fetching live CoinGecko market data + "
-            f"{self.days}d history ...")
+            f"{self.days}d history ({self.cg.tier} tier) ...")
         chart = None
         try:
             chart = self.cg.market_chart(coin["id"], days=self.days)
@@ -101,6 +102,46 @@ class HelmAgent:
             "max_drawdown_pct": (round(max_drawdown_pct(prices), 2)
                                  if prices else None),
         }
+
+        # Intraday truth from OHLC candles (4h at days=30): the worst
+        # peak-to-trough a holder sat through, plus ATR as a second
+        # volatility read. Best effort — absence never blocks the report.
+        candles = []
+        try:
+            candles = self.cg.ohlc(coin["id"], days=min(self.days, 30))
+        except CoinGeckoError as exc:
+            log(f"[execute] ohlc unavailable: {exc}")
+        dd_intra = intraday_max_drawdown_pct(candles)
+        stats["drawdown_intraday_pct"] = (round(dd_intra, 2)
+                                          if dd_intra is not None else None)
+        atr = atr_pct(candles)
+        stats["atr_pct"] = round(atr, 2) if atr is not None else None
+        stats["ohlc_candles"] = len(candles)
+
+        # Liquidity from exchange tickers: median bid-ask spread across
+        # live (non-stale, non-anomalous) markets, market count, and how
+        # concentrated volume is in the single biggest market.
+        liquidity = {}
+        try:
+            tickers = self.cg.tickers(coin["id"])
+        except CoinGeckoError as exc:
+            tickers = []
+            log(f"[execute] tickers unavailable: {exc}")
+        live = [t for t in tickers
+                if not t.get("is_stale") and not t.get("is_anomaly")]
+        spreads = [t["bid_ask_spread_percentage"] for t in live
+                   if t.get("bid_ask_spread_percentage") is not None]
+        vols = [((t.get("converted_volume") or {}).get("usd") or 0)
+                for t in live]
+        if spreads:
+            liquidity["median_spread_pct"] = round(median(spreads), 4)
+        liquidity["markets"] = len(live)
+        if vols and sum(vols) > 0:
+            liquidity["top_market_volume_share_pct"] = round(
+                max(vols) / sum(vols) * 100, 1)
+            top = live[vols.index(max(vols))]
+            liquidity["top_market"] = (top.get("market") or {}).get("name")
+        stats.update(liquidity)
 
         onchain = None
         onchain_supply = None
@@ -120,7 +161,10 @@ class HelmAgent:
               "onchain_supply": onchain_supply, "stats": stats,
               "vol_daily_pct": stats["vol_daily_pct"],
               "vol_annual_pct": stats["vol_annual_pct"],
-              "drawdown_30d_pct": stats["max_drawdown_pct"]}
+              "drawdown_30d_pct": stats["max_drawdown_pct"],
+              "drawdown_intraday_pct": stats.get("drawdown_intraday_pct"),
+              "median_spread_pct": stats.get("median_spread_pct"),
+              "cg_tier": self.cg.tier}
         log("[iterate] scoring risk + sizing position ...")
         score, verdict, components, flags = score_position(ev)
         ev.update({"risk_score": score, "risk_verdict": verdict,
@@ -157,14 +201,12 @@ class HelmAgent:
         mints = [h["mint"] for h in holdings_raw if h.get("mint")]
         prices = {}
         if mints:
-            # CoinGecko free tier allows ONE contract address per
-            # /simple/token_price call (error 10012 otherwise) — query
-            # each mint separately; the client spaces calls >=2s apart.
-            for mint in mints:
-                try:
-                    prices.update(self.cg.token_prices_solana([mint]))
-                except CoinGeckoError as exc:
-                    log(f"[execute] price fetch failed for {mint[:8]}: {exc}")
+            # One batched call on Pro/Analyst; the client falls back to
+            # one mint per call on public/demo (error 10012 limit).
+            try:
+                prices = self.cg.token_prices_solana(mints)
+            except CoinGeckoError as exc:
+                log(f"[execute] price fetch failed: {exc}")
         # Resolve symbols for priced holdings via contract lookup (best effort).
         holdings = []
         for h in holdings_raw:

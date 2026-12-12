@@ -61,13 +61,24 @@ def score_position(evidence):
         add(min(30.0, vol_d / 10.0 * 30.0), "daily volatility",
             f"{vol_d:.1f}%/day", None)
 
-    # --- 30-day drawdown (0-15 pts) ---
-    if dd30 is not None:
-        pts = min(15.0, abs(dd30) / 50.0 * 15.0)
-        add(pts, "30-day max drawdown", f"{dd30:.1f}%",
-            f"Price fell {abs(dd30):.1f}% peak-to-trough in the last 30 days."
-            if dd30 <= -25 else None,
-            "warning" if dd30 <= -25 else "info")
+    # --- Drawdown (0-15 pts): worst of daily-close and intraday OHLC ---
+    # Daily closes hide the worst moment inside the day; when OHLC
+    # candles were fetched, score the deeper of the two readings.
+    dd_intra = evidence.get("drawdown_intraday_pct")
+    dd_candidates = [d for d in (dd30, dd_intra) if d is not None]
+    if dd_candidates:
+        dd_worst = min(dd_candidates)
+        pts = min(15.0, abs(dd_worst) / 50.0 * 15.0)
+        label = ("30-day max drawdown (intraday OHLC)"
+                 if dd_intra is not None and dd_worst == dd_intra
+                 and (dd30 is None or dd_intra < dd30)
+                 else "30-day max drawdown")
+        add(pts, label, f"{dd_worst:.1f}%",
+            f"Price fell {abs(dd_worst):.1f}% peak-to-trough in the last "
+            "30 days" + (" (intraday low, not just daily closes)."
+                         if label.endswith("(intraday OHLC)") else ".")
+            if dd_worst <= -25 else None,
+            "warning" if dd_worst <= -25 else "info")
 
     # --- Distance from all-time high (0-10 pts) ---
     if ath_dd is not None:
@@ -77,18 +88,29 @@ def score_position(evidence):
             if ath_dd <= -80 else None,
             "warning" if ath_dd <= -80 else "info")
 
-    # --- Liquidity: 24h volume vs market cap (0-15 pts) ---
+    # --- Liquidity (0-15 pts): volume/mcap (0-8) + bid-ask spread (0-7) ---
+    # Volume says how much trades; the spread says what an exit actually
+    # costs. Both come from CoinGecko (market data + exchange tickers).
     if vol_mcap is not None:
         if vol_mcap < 0.01:
-            add(15, "thin trading", f"vol/mcap {vol_mcap:.3f}",
+            add(8, "thin trading", f"vol/mcap {vol_mcap:.3f}",
                 "24h volume is under 1% of market cap — thin trading, "
                 "exits may move the price.", "warning")
         elif vol_mcap < 0.05:
-            add(7, "thin trading", f"vol/mcap {vol_mcap:.3f}",
+            add(4, "thin trading", f"vol/mcap {vol_mcap:.3f}",
                 "24h volume is under 5% of market cap — liquidity is modest.",
                 "info")
         else:
             add(0, "thin trading", f"vol/mcap {vol_mcap:.3f}", None)
+    spread = evidence.get("median_spread_pct")
+    if spread is not None:
+        # 0% spread = 0 pts, >=2% median spread = full 7 pts.
+        pts = min(7.0, spread / 2.0 * 7.0)
+        add(pts, "bid-ask spread (median)", f"{spread:.2f}%",
+            f"Median bid-ask spread across exchanges is {spread:.2f}% — "
+            "every round trip pays roughly that before price moves."
+            if spread >= 0.5 else None,
+            "warning" if spread >= 1.0 else "info")
 
     # --- Size: small caps are riskier (0-10 pts) ---
     if mcap is not None:

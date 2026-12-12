@@ -122,7 +122,24 @@ def build_token_report(ev, out_dir):
          if stats.get("vol_daily_pct") is not None else "n/a", cg_url),
         ("Annualised volatility", f"{stats.get('vol_annual_pct')}%/yr"
          if stats.get("vol_annual_pct") is not None else "n/a", cg_url),
-        ("30-day max drawdown", _fmt_pct(stats.get("max_drawdown_pct")), cg_url),
+        ("30-day max drawdown (daily closes)",
+         _fmt_pct(stats.get("max_drawdown_pct")), cg_url),
+        ("30-day max drawdown (intraday OHLC)",
+         _fmt_pct(stats.get("drawdown_intraday_pct")), cg_url),
+        ("ATR (14 x 4h candles)",
+         f"{stats.get('atr_pct')}% of price"
+         if stats.get("atr_pct") is not None else "n/a", cg_url),
+        ("Median bid-ask spread (exchanges)",
+         f"{stats.get('median_spread_pct'):.2f}%"
+         if stats.get("median_spread_pct") is not None else "n/a", cg_url),
+        ("Live markets (CoinGecko tickers)",
+         f"{stats.get('markets')}" if stats.get("markets") else "n/a",
+         cg_url),
+        ("Largest market's share of volume",
+         f"{stats.get('top_market_volume_share_pct')}%"
+         + (f" ({stats.get('top_market')})" if stats.get("top_market") else "")
+         if stats.get("top_market_volume_share_pct") is not None else "n/a",
+         cg_url),
     ]
     for label, value, src in rows:
         link = f"[CoinGecko]({src})" if src and "coingecko" in src else (
@@ -205,12 +222,14 @@ def build_token_report(ev, out_dir):
     lines.append("## How this report was made")
     lines.append("")
     lines.append(
-        "HELM resolves the token on CoinGecko, pulls live market data and "
-        "30-day price history from the CoinGecko API, reads the mint account "
-        "from Solana mainnet RPC, computes volatility / drawdown / risk score "
-        "from that data, sizes the position with a published formula, and "
-        "backtests three entry rules on the same 30-day history. No figure "
-        "is invented — anything it could not fetch is marked n/a."
+        "HELM resolves the token on CoinGecko, pulls live market data, "
+        "30-day price history, 4-hour OHLC candles and per-exchange "
+        "tickers (bid-ask spreads) from the CoinGecko API, reads the mint "
+        "account from Solana mainnet RPC, computes volatility / drawdown "
+        "/ liquidity / risk score from that data, sizes the position with "
+        "a published formula, and backtests three entry rules on the same "
+        "30-day history. No figure is invented — anything it could not "
+        "fetch is marked n/a."
     )
     lines.append("")
     lines.append("### Sources")
@@ -219,7 +238,9 @@ def build_token_report(ev, out_dir):
         lines.append(f"- CoinGecko coin page: {cg_url}")
     if sol_url:
         lines.append(f"- Solscan token page: {sol_url}")
-    lines.append("- Market data: CoinGecko API (public tier). "
+    tier_label = {"pro": "Pro/Analyst", "demo": "Demo",
+                  "public": "public"}.get(ev.get("cg_tier"), "public")
+    lines.append(f"- Market data: CoinGecko API ({tier_label} tier). "
                 "On-chain data: Solana mainnet RPC.")
     lines.append("")
     lines.append("_Disclaimer: automated research, not financial advice. "
@@ -238,6 +259,13 @@ def build_token_report(ev, out_dir):
         "vol_daily_pct": stats.get("vol_daily_pct"),
         "vol_annual_pct": stats.get("vol_annual_pct"),
         "max_drawdown_30d_pct": stats.get("max_drawdown_pct"),
+        "max_drawdown_intraday_30d_pct": stats.get("drawdown_intraday_pct"),
+        "atr_pct": stats.get("atr_pct"),
+        "median_spread_pct": stats.get("median_spread_pct"),
+        "live_markets": stats.get("markets"),
+        "top_market_volume_share_pct":
+            stats.get("top_market_volume_share_pct"),
+        "coingecko_tier": ev.get("cg_tier"),
         "suggested_position_usd": sizing.get("suggested_usd"),
         "backtest": bt,
         "generated_utc": now,

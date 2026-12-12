@@ -85,3 +85,58 @@ def sharpe_like(prices):
     if not rets or not sd:
         return None
     return _mean(rets) / sd
+
+
+def intraday_max_drawdown_pct(candles):
+    """Peak-to-trough fall using OHLC highs/lows, in % (negative).
+
+    Daily closes understate the worst moment a holder actually sat
+    through; 4-hour candle extremes are the honest version. candles:
+    [[ms, open, high, low, close], ...] from CoinGecko /ohlc.
+    """
+    peak = None
+    worst = 0.0
+    seen = False
+    for c in candles or []:
+        if len(c) < 5:
+            continue
+        high, low = float(c[2]), float(c[3])
+        if high <= 0 or low <= 0:
+            continue
+        seen = True
+        peak = high if peak is None else max(peak, high)
+        if peak > 0:
+            worst = min(worst, (low - peak) / peak * 100)
+    return worst if seen else None
+
+
+def atr_pct(candles, period=14):
+    """Average true range as % of close, over the last `period` candles.
+
+    ATR captures gap/intraday range that close-to-close volatility
+    misses — a second, independent volatility read for position sizing.
+    """
+    rows = [c for c in (candles or []) if len(c) >= 5]
+    if len(rows) < 2:
+        return None
+    trs = []
+    for prev, cur in zip(rows, rows[1:]):
+        high, low = float(cur[2]), float(cur[3])
+        prev_close = float(prev[4])
+        if high <= 0 or low <= 0 or prev_close <= 0:
+            continue
+        tr = max(high - low, abs(high - prev_close), abs(low - prev_close))
+        trs.append(tr / prev_close * 100)
+    if not trs:
+        return None
+    return _mean(trs[-period:])
+
+
+def median(xs):
+    xs = sorted(xs)
+    if not xs:
+        return None
+    mid = len(xs) // 2
+    if len(xs) % 2:
+        return xs[mid]
+    return (xs[mid - 1] + xs[mid]) / 2
